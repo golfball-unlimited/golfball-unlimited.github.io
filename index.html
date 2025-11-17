@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Call Latency Tester</title>
+    <style>
+        :root {
+  /* Primitive Color Tokens */
+  --color-white: rgba(255, 255, 255, 1);
+  --color-black: rgba(0, 0, 0, 1);
+  --color-cream-50: rgba(252, 252, 249, 1);
+  --color-cream-100: rgba(255, 255, 253, 1);
+  --color-gray-200: rgba(245, 245, 245, 1);
+  --color-gray-300: rgba(167, 169, 169, 1);
+  --color-gray-400: rgba(119, 124, 124, 1);
+  --color-slate-500: rgba(98, 108, 113, 1);
+  --color-brown-600: rgba(94, 82, 64, 1);
+  --color-charcoal-700: rgba(31, 33, 33, 1);
+  --color-charcoal-800: rgba(38, 40, 40, 1);
+  --color-slate-900: rgba(19, 52, 59, 1);
+  --color-teal-300: rgba(50, 184, 198, 1);
+  --color-teal-400: rgba(45, 166, 178, 1);
+  --color-teal-500: rgba(33, 128, 141, 1);
+  --color-teal-600: rgba(29, 116, 128, 1);
+  --color-teal-700: rgba(26, 104, 115, 1);
+  --color-teal-800: rgba(41, 150, 161, 1);
+  --color-red-400: rgba(255, 84, 89, 1);
+  --color-red-500: rgba(192, 21, 47, 1);
+  --color-orange-400: rgba(230, 129, 97, 1);
+  --color-orange-500: rgba(168, 75, 47, 1);
+
+  /* RGB versions for opacity control */
+  --color-brown-600-rgb: 94, 82, 64;
+  --color-teal-500-rgb: 33, 128, 141;
+  --color-slate-900-rgb: 19, 52, 59;
+  --color-slate-500-rgb: 98, 108, 113;
+  --color-red-500-rgb: 192, 21, 47;
+  --color-red-400-rgb: 255, 84, 89;
+  --color-orange-500-rgb: 168, 75, 47;
+  --color-orange-400-rgb: 230, 129, 97;
+
+  /* Background color tokens (Light Mode) */
+  --color-bg-1: rgba(59, 130, 246, 0.08);
+  --color-bg-2: rgba(245, 158, 11, 0.08);
+  --color-bg-3: rgba(34, 197, 94, 0.08);
+  --color-bg-4: rgba(239, 68, 68, 0.08);
+  --color-bg-5: rgba(147, 51, 234, 0.08);
+  --color-bg-6: rgba(249, 115, 22, 0.08);
+  --color-bg-7: rgba(236, 72, 153, 0.08);
+  --color-bg-8: rgba(6, 182, 212, 0.08);
+
+  /* Semantic Color Tokens (Light Mode) */
+  --color-background: var(--color-cream-50);
+  --color-surface: var(--color-cream-100);
+  --color-text: var(--color-slate-900);
+  --color-text-secondary: var(--color-slate-500);
+  --color-primary: var(--color-teal-500);
+  --color-primary-hover: var(--color-teal-600);
+  --color-primary-active: var(--color-teal-700);
+  --color-secondary: rgba(var(--color-brown-600-rgb), 0.12);
+  --color-secondary-hover: rgba(var(--color-brown-600-rgb), 0.2);
+  --color-secondary-active: rgba(var(--color-brown-600-rgb), 0.25);
+  --color-border: rgba(var(--color-brown-600-rgb), 0.2);
+  --color-btn-primary-text: var(--color-cream-50);
+  --color-card-border: rgba(var(--color-brown-600-rgb), 0.12);
+  --color-card-border-inner: rgba(var(--color-brown-600-rgb), 0.12);
+  --color-error: var(--color-red-500);
+  --color-success: var(--color-teal-500);
+  --color-warning: var(--color-orange-500);
+  --color-info: var(--color-slate-500);
+  --color-focus-ring: rgba(var(--color-teal-500-rgb), 0.4);
+  --color-select-caret: rgba(var(--color-slate-900-rgb), 0.8);
+
+  --focus-ring: 0 0 0 3px var(--color-focus-ring);
+  --focus-outline: 2px solid var(--color-primary);
+  --status-bg-opacity: 0.15;
+  --status-border-opacity: 0.25;
+  --select-caret-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23134252' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  --select-caret-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23f5f5f5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+
+  --color-success-rgb: 33, 128, 141;
+  --color-error-rgb: 192, 21, 47;
+  --color-warning-rgb: 168, 75, 47;
+  --color-info-rgb: 98, 108, 113;
+
+  /* Typography */
+  --font-family-base: "FKGroteskNeue", "Geist", "Inter", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-family-mono: "Berkeley Mono", ui-monospace, SFMono-Regular, Menlo,
+    Monaco, Consolas, monospace;
+  --font-size-xs: 11px;
+  --font-size-sm: 12px;
+  --font-size-base: 14px;
+  --font-size-md: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 18px;
+  --font-size-2xl: 20px;
+  --font-size-3xl: 24px;
+  --font-size-4xl: 30px;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 550;
+  --font-weight-bold: 600;
+  --line-height-tight: 1.2;
+  --line-height-normal: 1.5;
+  --letter-spacing-tight: -0.01em;
+
+  /* Spacing */
+  --space-0: 0;
+  --space-1: 1px;
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+
+  /* Border Radius */
+  --radius-sm: 6px;
+  --radius-base: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.02);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.04),
+    0 2px 4px -1px rgba(0, 0, 0, 0.02);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.04),
+    0 4px 6px -2px rgba(0, 0, 0, 0.02);
+  --shadow-inset-sm: inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.03);
+
+  /* Animation */
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+  --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Layout */
+  --container-sm: 640px;
+  --container-md: 768px;
+  --container-lg: 1024px;
+  --container-xl: 1280px;
+
+  /* Custom colors for this app */
+  --color-ping: #0ea5e9;
+  --color-ping-rgb: 14, 165, 233;
+  --color-pong: #f59e0b;
+  --color-pong-rgb: 245, 158, 11;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-gray-400-rgb: 119, 124, 124;
+    --color-teal-300-rgb: 50, 184, 198;
+    --color-gray-300-rgb: 167, 169, 169;
+    --color-gray-200-rgb: 245, 245, 245;
+
+    --color-bg-1: rgba(29, 78, 216, 0.15);
+    --color-bg-2: rgba(180, 83, 9, 0.15);
+    --color-bg-3: rgba(21, 128, 61, 0.15);
+    --color-bg-4: rgba(185, 28, 28, 0.15);
+    --color-bg-5: rgba(107, 33, 168, 0.15);
+    --color-bg-6: rgba(194, 65, 12, 0.15);
+    --color-bg-7: rgba(190, 24, 93, 0.15);
+    --color-bg-8: rgba(8, 145, 178, 0.15);
+
+    --color-background: var(--color-charcoal-700);
+    --color-surface: var(--color-charcoal-800);
+    --color-text: var(--color-gray-200);
+    --color-text-secondary: rgba(var(--color-gray-300-rgb), 0.7);
+    --color-primary: var(--color-teal-300);
+    --color-primary-hover: var(--color-teal-400);
+    --color-primary-active: var(--color-teal-800);
+    --color-secondary: rgba(var(--color-gray-400-rgb), 0.15);
+    --color-secondary-hover: rgba(var(--color-gray-400-rgb), 0.25);
+    --color-secondary-active: rgba(var(--color-gray-400-rgb), 0.3);
+    --color-border: rgba(var(--color-gray-400-rgb), 0.3);
+    --color-error: var(--color-red-400);
+    --color-success: var(--color-teal-300);
+    --color-warning: var(--color-orange-400);
+    --color-info: var(--color-gray-300);
+    --color-focus-ring: rgba(var(--color-teal-300-rgb), 0.4);
+    --color-btn-primary-text: var(--color-slate-900);
+    --color-card-border: rgba(var(--color-gray-400-rgb), 0.2);
+    --color-card-border-inner: rgba(var(--color-gray-400-rgb), 0.15);
+    --shadow-inset-sm: inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+    --color-border-secondary: rgba(var(--color-gray-400-rgb), 0.2);
+    --color-select-caret: rgba(var(--color-gray-200-rgb), 0.8);
+
+    --color-success-rgb: var(--color-teal-300-rgb);
+    --color-error-rgb: var(--color-red-400-rgb);
+    --color-warning-rgb: var(--color-orange-400-rgb);
+    --color-info-rgb: var(--color-gray-300-rgb);
+  }
+}
+
+@font-face {
+  font-family: 'FKGroteskNeue';
+  src: url('https://r2cdn.perplexity.ai/fonts/FKGroteskNeue.woff2')
+    format('woff2');
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-family-base);
+    background-color: var(--color-background);
+    color: var(--color-text);
+    line-height: var(--line-height-normal);
+    min-height: 100vh;
+}
+
+.app-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: var(--space-24);
+}
+
+.app-header {
+    text-align: center;
+    margin-bottom: var(--space-32);
+}
+
+.app-title {
+    font-size: var(--font-size-4xl);
+    font-weight: var(--font-weight-bold);
+    margin-bottom: var(--space-8);
+    letter-spacing: var(--letter-spacing-tight);
+}
+
+.app-subtitle {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-lg);
+}
+
+.permission-banner {
+    background: var(--color-bg-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-16);
+    margin-bottom: var(--space-24);
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+}
+
+.permission-banner.hidden {
+    display: none;
+}
+
+.permission-icon {
+    font-size: var(--font-size-2xl);
+}
+
+.permission-text {
+    flex: 1;
+}
+
+.permission-text h3 {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+    margin-bottom: var(--space-4);
+}
+
+.permission-text p {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    margin: 0;
+}
+
+.mode-selector {
+    background: var(--color-surface);
+    border: 1px solid var(--color-card-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-20);
+    margin-bottom: var(--space-24);
+}
+
+.mode-selector h2 {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-semibold);
+    margin-bottom: var(--space-16);
+}
+
+.mode-options {
+    display: flex;
+    gap: var(--space-12);
+}
+
+.mode-option {
+    flex: 1;
+    position: relative;
+}
+
+.mode-option input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.mode-option label {
+    display: block;
+    padding: var(--space-16);
+    background: var(--color-secondary);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    text-align: center;
+    font-weight: var(--font-weight-medium);
+    transition: all var(--duration-normal) var(--ease-standard);
+}
+
+.mode-option input[type="radio"]:checked + label {
+    background: rgba(var(--color-ping-rgb), 0.15);
+    border-color: var(--color-ping);
+    color: var(--color-ping);
+}
+
+.mode-option input[type="radio"]:checked + label.pong-label {
+    background: rgba(var(--color-pong-rgb), 0.15);
+    border-color: var(--color-pong);
+    color: var(--color-pong);
+}
+
+.mode-option label:hover {
+    background: var(--color-secondary-hover);
+}
+
+.mode-option input[type="radio"]:focus-visible + label {
+    outline: var(--focus-outline);
+    outline-offset: 2px;
+}
+
+.mode-content {
+    display: none;
+}
+
+.mode-content.active {
+    display: block;
+}
+
+.ping-mode, .pong-mode {
+    background: var(--color-surface);
+    border: 1px solid var(--color-card-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-24);
+}
+
+.mode-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    margin-bottom: var(--space-24);
+    padding-bottom: var(--space-16);
+    border-bottom: 1px solid var(--color-card-border-inner);
+}
+
+.mode-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--font-size-2xl);
+}
+
+.ping-mode .mode-icon {
+    background: rgba(var(--color-ping-rgb), 0.15);
+    color: var(--color-ping);
+}
+
+.pong-mode .mode-icon {
+    background: rgba(var(--color-pong-rgb), 0.15);
+    color: var(--color-pong);
+}
+
+.mode-info h2 {
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-semibold);
+    margin-bottom: var(--space-4);
+}
+
+.mode-description {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+}
+
+.control-section {
+    margin-bottom: var(--space-24);
+}
+
+.control-group {
+    display: flex;
+    gap: var(--space-12);
+    margin-bottom: var(--space-16);
+    align-items: center;
+}
+
+.control-group label {
+    font-weight: var(--font-weight-medium);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    min-width: 120px;
+}
+
+.control-group select {
+    flex: 1;
+    padding: var(--space-10) var(--space-12);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-base);
+    color: var(--color-text);
+    font-size: var(--font-size-base);
+    font-family: var(--font-family-base);
+    cursor: pointer;
+    appearance: none;
+    background-image: var(--select-caret-light);
+    background-repeat: no-repeat;
+    background-position: right var(--space-12) center;
+    background-size: 16px;
+    padding-right: var(--space-32);
+}
+
+@media (prefers-color-scheme: dark) {
+    .control-group select {
+        background-image: var(--select-caret-dark);
+    }
+}
+
+.control-group select:focus {
+    outline: var(--focus-outline);
+    border-color: var(--color-primary);
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-8);
+    padding: var(--space-12) var(--space-24);
+    border: none;
+    border-radius: var(--radius-base);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-medium);
+    font-family: var(--font-family-base);
+    cursor: pointer;
+    transition: all var(--duration-normal) var(--ease-standard);
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn:focus-visible {
+    outline: var(--focus-outline);
+    outline-offset: 2px;
+}
+
+.btn-primary {
+    background: var(--color-primary);
+    color: var(--color-btn-primary-text);
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: var(--color-primary-hover);
+}
+
+.btn-primary:active:not(:disabled) {
+    background: var(--color-primary-active);
+}
+
+.btn-ping {
+    background: var(--color-ping);
+    color: white;
+    font-size: var(--font-size-lg);
+    padding: var(--space-16) var(--space-32);
+    width: 100%;
+}
+
+.btn-ping:hover:not(:disabled) {
+    background: #0c94d3;
+    transform: translateY(-1px);
+}
+
+.btn-ping.playing {
+    animation: pulse 0.5s ease-in-out;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+.btn-secondary {
+    background: var(--color-secondary);
+    color: var(--color-text);
+}
+
+.btn-secondary:hover:not(:disabled) {
+    background: var(--color-secondary-hover);
+}
+
+.status-section {
+    margin-bottom: var(--space-24);
+}
+
+.status-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--space-12);
+}
+
+.status-item {
+    background: var(--color-bg-1);
+    padding: var(--space-12);
+    border-radius: var(--radius-base);
+    border: 1px solid var(--color-card-border);
+}
+
+.pong-mode .status-item {
+    background: var(--color-bg-2);
+}
+
+.status-label {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.05em;
+    margin-bottom: var(--space-4);
+}
+
+.status-value {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+}
+
+.status-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-text-secondary);
+}
+
+.status-indicator.active {
+    background: var(--color-success);
+    animation: blink 2s infinite;
+}
+
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+
+.results-section {
+    margin-top: var(--space-24);
+}
+
+.results-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-16);
+}
+
+.results-header h3 {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-semibold);
+}
+
+.results-table-container {
+    background: var(--color-background);
+    border: 1px solid var(--color-card-border);
+    border-radius: var(--radius-base);
+    overflow: hidden;
+}
+
+.results-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.results-table thead {
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-card-border);
+}
+
+.results-table th {
+    padding: var(--space-12) var(--space-16);
+    text-align: left;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-text-secondary);
+}
+
+.results-table td {
+    padding: var(--space-12) var(--space-16);
+    border-bottom: 1px solid var(--color-card-border);
+    font-size: var(--font-size-sm);
+}
+
+.results-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.results-table tbody tr:hover {
+    background: var(--color-bg-1);
+}
+
+.frequency-badge {
+    display: inline-block;
+    padding: var(--space-4) var(--space-8);
+    background: var(--color-bg-1);
+    border: 1px solid var(--color-card-border);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+}
+
+.latency-value {
+    font-family: var(--font-family-mono);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-success);
+}
+
+.empty-state {
+    text-align: center;
+    padding: var(--space-32);
+    color: var(--color-text-secondary);
+}
+
+.empty-state-icon {
+    font-size: 48px;
+    opacity: 0.3;
+    margin-bottom: var(--space-12);
+}
+
+.info-section {
+    background: var(--color-bg-3);
+    border: 1px solid var(--color-card-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-20);
+    margin-top: var(--space-32);
+}
+
+.info-section h3 {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+    margin-bottom: var(--space-12);
+}
+
+.info-section p {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+    margin-bottom: var(--space-8);
+}
+
+.info-section ul {
+    margin-left: var(--space-20);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+}
+
+.info-section li {
+    margin-bottom: var(--space-4);
+}
+
+.visualizer-container {
+    margin-top: var(--space-16);
+    height: 100px;
+    background: var(--color-background);
+    border: 1px solid var(--color-card-border);
+    border-radius: var(--radius-base);
+    overflow: hidden;
+}
+
+#frequencyCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+@media (max-width: 768px) {
+    .app-container {
+        padding: var(--space-16);
+    }
+
+    .mode-options {
+        flex-direction: column;
+    }
+
+    .control-group {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .control-group label {
+        min-width: auto;
+    }
+
+    .control-group select {
+        width: 100%;
+    }
+
+    .status-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .results-table {
+        font-size: var(--font-size-xs);
+    }
+
+    .results-table th,
+    .results-table td {
+        padding: var(--space-8) var(--space-12);
+    }
+}
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <h1 class="app-title">📡 Call Latency Tester</h1>
+            <p class="app-subtitle">Measure latency in group calls using audio signals</p>
+        </header>
+
+        <div id="permissionBanner" class="permission-banner">
+            <div class="permission-icon">🎤</div>
+            <div class="permission-text">
+                <h3>Microphone Access Required</h3>
+                <p>This app needs access to your microphone to send and receive audio signals.</p>
+            </div>
+            <button class="btn btn-primary" onclick="requestMicrophonePermission()">Grant Access</button>
+        </div>
+
+        <div class="mode-selector">
+            <h2>Select Mode</h2>
+            <div class="mode-options">
+                <div class="mode-option">
+                    <input type="radio" id="pingMode" name="mode" value="ping" checked>
+                    <label for="pingMode" class="ping-label">📤 Ping Mode<br><small style="font-weight: 400; opacity: 0.8;">Send test signals</small></label>
+                </div>
+                <div class="mode-option">
+                    <input type="radio" id="pongMode" name="mode" value="pong">
+                    <label for="pongMode" class="pong-label">📥 Pong Mode<br><small style="font-weight: 400; opacity: 0.8;">Auto-reply to pings</small></label>
+                </div>
+            </div>
+        </div>
+
+        <div id="pingContent" class="mode-content active">
+            <div class="ping-mode">
+                <div class="mode-header">
+                    <div class="mode-icon">📤</div>
+                    <div class="mode-info">
+                        <h2>Ping Mode</h2>
+                        <p class="mode-description">Send 1000 Hz test tone and measure response latency</p>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <button id="sendPingBtn" class="btn btn-ping" onclick="sendPing()">
+                        <span>🔊</span>
+                        <span>Send Ping</span>
+                    </button>
+                </div>
+
+                <div class="status-section">
+                    <div class="status-grid">
+                        <div class="status-item">
+                            <div class="status-label">Status</div>
+                            <div class="status-value">
+                                <span class="status-indicator" id="pingStatusIndicator"></span>
+                                <span id="pingStatus">Ready</span>
+                            </div>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-label">Last Ping Sent</div>
+                            <div class="status-value" id="lastPingSent">Never</div>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-label">Listening For</div>
+                            <div class="status-value">1200-2000 Hz</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="visualizer-container">
+                    <canvas id="frequencyCanvas"></canvas>
+                </div>
+
+                <div class="results-section">
+                    <div class="results-header">
+                        <h3>Detected Responses</h3>
+                        <button class="btn btn-secondary" onclick="clearResults()">Clear Results</button>
+                    </div>
+                    <div class="results-table-container">
+                        <table class="results-table">
+                            <thead>
+                                <tr>
+                                    <th>Frequency</th>
+                                    <th>Latency</th>
+                                    <th>Timestamp</th>
+                                    <th>Signal Strength</th>
+                                </tr>
+                            </thead>
+                            <tbody id="resultsTableBody">
+                                <tr>
+                                    <td colspan="4">
+                                        <div class="empty-state">
+                                            <div class="empty-state-icon">📊</div>
+                                            <p>No responses detected yet. Send a ping to start!</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="pongContent" class="mode-content">
+            <div class="pong-mode">
+                <div class="mode-header">
+                    <div class="mode-icon">📥</div>
+                    <div class="mode-info">
+                        <h2>Pong Mode</h2>
+                        <p class="mode-description">Automatically reply to 1000 Hz pings with your selected frequency</p>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <div class="control-group">
+                        <label for="replyFrequency">Reply Frequency:</label>
+                        <select id="replyFrequency" onchange="updatePongFrequency()">
+                            <option value="1200">1200 Hz</option>
+                            <option value="1400">1400 Hz</option>
+                            <option value="1600">1600 Hz</option>
+                            <option value="1800">1800 Hz</option>
+                            <option value="2000">2000 Hz</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="volumeControl">Volume:</label>
+                        <input type="range" id="volumeControl" min="0" max="100" value="80" 
+                               style="flex: 1;" oninput="updateVolume(this.value)">
+                        <span id="volumeDisplay" style="min-width: 45px; text-align: right;">80%</span>
+                    </div>
+                </div>
+
+                <div class="status-section">
+                    <div class="status-grid">
+                        <div class="status-item">
+                            <div class="status-label">Status</div>
+                            <div class="status-value">
+                                <span class="status-indicator" id="pongStatusIndicator"></span>
+                                <span id="pongStatus">Listening</span>
+                            </div>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-label">Selected Frequency</div>
+                            <div class="status-value" id="selectedFreq">1200 Hz</div>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-label">Last Ping Detected</div>
+                            <div class="status-value" id="lastPingDetected">Never</div>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-label">Replies Sent</div>
+                            <div class="status-value" id="replyCount">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="visualizer-container">
+                    <canvas id="pongFrequencyCanvas"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h3>ℹ️ How It Works</h3>
+            <p><strong>Ping Mode:</strong> Click "Send Ping" to emit a 1000 Hz tone. The app will listen for replies at different frequencies (1200-2000 Hz) and measure the round-trip time.</p>
+            <p><strong>Pong Mode:</strong> Select your unique frequency and the app will automatically listen for ping signals. When detected, it will reply with your chosen frequency.</p>
+            <p><strong>Usage in Group Calls:</strong></p>
+            <ul>
+                <li>Have one person use Ping mode</li>
+                <li>Have others use Pong mode with different frequencies</li>
+                <li>The ping sender will see individual latencies to each responder</li>
+                <li>Share your audio through your conferencing app (unmute your mic)</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const CONFIG = {
+            PING_FREQ: 1000,
+            PONG_FREQS: [1200, 1400, 1600, 1800, 2000],
+            TONE_DURATION: 500,
+            FFT_SIZE: 8192,
+            SAMPLE_RATE: 44100,
+            FREQ_TOLERANCE: 50,
+            DETECTION_THRESHOLD: 0.15,
+            COOLDOWN_PERIOD: 200
+        };
+
+        // State
+        let audioContext = null;
+        let analyser = null;
+        let microphone = null;
+        let dataArray = null;
+        let currentMode = 'ping';
+        let pingTimestamp = null;
+        let lastDetectionTime = {};
+        let detectedResults = [];
+        let pongReplyCount = 0;
+        let selectedPongFreq = 1200;
+        let volumeLevel = 0.8;
+        let isListening = false;
+        let animationFrameId = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            setupModeListeners();
+            checkMicrophonePermission();
+        });
+
+        function setupModeListeners() {
+            document.querySelectorAll('input[name="mode"]').forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    currentMode = e.target.value;
+                    updateModeDisplay();
+                    if (currentMode === 'pong' && isListening) {
+                        startPongListening();
+                    }
+                });
+            });
+        }
+
+        function updateModeDisplay() {
+            document.getElementById('pingContent').classList.toggle('active', currentMode === 'ping');
+            document.getElementById('pongContent').classList.toggle('active', currentMode === 'pong');
+        }
+
+        async function checkMicrophonePermission() {
+            try {
+                const result = await navigator.permissions.query({ name: 'microphone' });
+                if (result.state === 'granted') {
+                    document.getElementById('permissionBanner').classList.add('hidden');
+                    await initializeAudio();
+                }
+            } catch (err) {
+                console.log('Permission API not supported, will request on button click');
+            }
+        }
+
+        async function requestMicrophonePermission() {
+            try {
+                await initializeAudio();
+                document.getElementById('permissionBanner').classList.add('hidden');
+            } catch (err) {
+                alert('Microphone access denied. Please allow microphone access to use this app.');
+            }
+        }
+
+        async function initializeAudio() {
+            if (audioContext) return;
+
+            try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)({
+                    sampleRate: CONFIG.SAMPLE_RATE
+                });
+
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                microphone = audioContext.createMediaStreamSource(stream);
+                analyser = audioContext.createAnalyser();
+                analyser.fftSize = CONFIG.FFT_SIZE;
+                analyser.smoothingTimeConstant = 0.3;
+
+                microphone.connect(analyser);
+                dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+                isListening = true;
+                startListening();
+                updatePongStatus();
+                updatePingStatus();
+            } catch (err) {
+                console.error('Error initializing audio:', err);
+                throw err;
+            }
+        }
+
+        function playTone(frequency, duration) {
+            if (!audioContext) return;
+
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.frequency.value = frequency;
+            oscillator.type = 'sine';
+            gainNode.gain.value = volumeLevel;
+
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration / 1000);
+
+            return oscillator;
+        }
+
+        async function sendPing() {
+            if (!audioContext) {
+                await requestMicrophonePermission();
+                return;
+            }
+
+            const btn = document.getElementById('sendPingBtn');
+            btn.disabled = true;
+            btn.classList.add('playing');
+
+            pingTimestamp = performance.now();
+            playTone(CONFIG.PING_FREQ, CONFIG.TONE_DURATION);
+
+            updatePingStatus('Sending ping...', true);
+            document.getElementById('lastPingSent').textContent = new Date().toLocaleTimeString();
+
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.classList.remove('playing');
+                updatePingStatus('Listening for replies...', true);
+            }, CONFIG.TONE_DURATION);
+        }
+
+        function startListening() {
+            if (currentMode === 'ping') {
+                startPingListening();
+            } else {
+                startPongListening();
+            }
+        }
+
+        function startPingListening() {
+            if (!analyser) return;
+
+            const canvas = document.getElementById('frequencyCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+
+            function detectAndVisualize() {
+                if (currentMode !== 'ping') {
+                    if (animationFrameId) {
+                        cancelAnimationFrame(animationFrameId);
+                        animationFrameId = null;
+                    }
+                    return;
+                }
+
+                analyser.getByteFrequencyData(dataArray);
+
+                // Visualize
+                ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--color-background');
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                const barWidth = canvas.width / dataArray.length * 2;
+                let x = 0;
+
+                for (let i = 0; i < dataArray.length; i++) {
+                    const barHeight = (dataArray[i] / 255) * canvas.height;
+                    const hue = (i / dataArray.length) * 200 + 180;
+                    ctx.fillStyle = `hsla(${hue}, 70%, 60%, 0.8)`;
+                    ctx.fillRect(x, canvas.height - barHeight, barWidth, barHeight);
+                    x += barWidth + 1;
+                }
+
+                // Detect pong frequencies
+                if (pingTimestamp) {
+                    CONFIG.PONG_FREQS.forEach(freq => {
+                        detectFrequency(freq, () => {
+                            const latency = performance.now() - pingTimestamp;
+                            const now = Date.now();
+                            
+                            if (!lastDetectionTime[freq] || (now - lastDetectionTime[freq] > CONFIG.COOLDOWN_PERIOD)) {
+                                lastDetectionTime[freq] = now;
+                                const strength = getFrequencyStrength(freq);
+                                addResult(freq, latency, strength);
+                            }
+                        });
+                    });
+                }
+
+                animationFrameId = requestAnimationFrame(detectAndVisualize);
+            }
+
+            detectAndVisualize();
+        }
+
+        function startPongListening() {
+            if (!analyser) return;
+
+            const canvas = document.getElementById('pongFrequencyCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+
+            function detectAndVisualize() {
+                if (currentMode !== 'pong') {
+                    if (animationFrameId) {
+                        cancelAnimationFrame(animationFrameId);
+                        animationFrameId = null;
+                    }
+                    return;
+                }
+
+                analyser.getByteFrequencyData(dataArray);
+
+                // Visualize
+                ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--color-background');
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                const barWidth = canvas.width / dataArray.length * 2;
+                let x = 0;
+
+                for (let i = 0; i < dataArray.length; i++) {
+                    const barHeight = (dataArray[i] / 255) * canvas.height;
+                    const hue = (i / dataArray.length) * 60 + 20;
+                    ctx.fillStyle = `hsla(${hue}, 80%, 60%, 0.8)`;
+                    ctx.fillRect(x, canvas.height - barHeight, barWidth, barHeight);
+                    x += barWidth + 1;
+                }
+
+                // Detect ping frequency
+                detectFrequency(CONFIG.PING_FREQ, () => {
+                    const now = Date.now();
+                    if (!lastDetectionTime['ping'] || (now - lastDetectionTime['ping'] > CONFIG.COOLDOWN_PERIOD)) {
+                        lastDetectionTime['ping'] = now;
+                        replyToPing();
+                    }
+                });
+
+                animationFrameId = requestAnimationFrame(detectAndVisualize);
+            }
+
+            detectAndVisualize();
+        }
+
+        function detectFrequency(targetFreq, callback) {
+            if (!analyser || !dataArray) return;
+
+            const binWidth = CONFIG.SAMPLE_RATE / CONFIG.FFT_SIZE;
+            const targetBin = Math.round(targetFreq / binWidth);
+            const tolerance = Math.round(CONFIG.FREQ_TOLERANCE / binWidth);
+
+            let maxValue = 0;
+            for (let i = targetBin - tolerance; i <= targetBin + tolerance; i++) {
+                if (i >= 0 && i < dataArray.length) {
+                    maxValue = Math.max(maxValue, dataArray[i]);
+                }
+            }
+
+            const normalized = maxValue / 255;
+            if (normalized > CONFIG.DETECTION_THRESHOLD) {
+                callback();
+            }
+        }
+
+        function getFrequencyStrength(targetFreq) {
+            if (!analyser || !dataArray) return 0;
+
+            const binWidth = CONFIG.SAMPLE_RATE / CONFIG.FFT_SIZE;
+            const targetBin = Math.round(targetFreq / binWidth);
+            const tolerance = Math.round(CONFIG.FREQ_TOLERANCE / binWidth);
+
+            let maxValue = 0;
+            for (let i = targetBin - tolerance; i <= targetBin + tolerance; i++) {
+                if (i >= 0 && i < dataArray.length) {
+                    maxValue = Math.max(maxValue, dataArray[i]);
+                }
+            }
+
+            return Math.round((maxValue / 255) * 100);
+        }
+
+        function replyToPing() {
+            playTone(selectedPongFreq, CONFIG.TONE_DURATION);
+            pongReplyCount++;
+            document.getElementById('replyCount').textContent = pongReplyCount;
+            document.getElementById('lastPingDetected').textContent = new Date().toLocaleTimeString();
+            updatePongStatus('Replied!', true);
+            setTimeout(() => updatePongStatus('Listening', true), 1000);
+        }
+
+        function addResult(frequency, latency, strength) {
+            const result = {
+                frequency,
+                latency: Math.round(latency),
+                timestamp: new Date().toLocaleTimeString(),
+                strength
+            };
+
+            detectedResults.unshift(result);
+            updateResultsTable();
+        }
+
+        function updateResultsTable() {
+            const tbody = document.getElementById('resultsTableBody');
+            
+            if (detectedResults.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">📊</div>
+                                <p>No responses detected yet. Send a ping to start!</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = detectedResults.map(result => `
+                <tr>
+                    <td><span class="frequency-badge">${result.frequency} Hz</span></td>
+                    <td><span class="latency-value">${result.latency} ms</span></td>
+                    <td>${result.timestamp}</td>
+                    <td>${result.strength}%</td>
+                </tr>
+            `).join('');
+        }
+
+        function clearResults() {
+            detectedResults = [];
+            pingTimestamp = null;
+            lastDetectionTime = {};
+            updateResultsTable();
+            updatePingStatus('Ready', false);
+        }
+
+        function updatePongFrequency() {
+            selectedPongFreq = parseInt(document.getElementById('replyFrequency').value);
+            document.getElementById('selectedFreq').textContent = selectedPongFreq + ' Hz';
+        }
+
+        function updateVolume(value) {
+            volumeLevel = value / 100;
+            document.getElementById('volumeDisplay').textContent = value + '%';
+        }
+
+        function updatePingStatus(status, isActive) {
+            document.getElementById('pingStatus').textContent = status;
+            const indicator = document.getElementById('pingStatusIndicator');
+            if (isActive) {
+                indicator.classList.add('active');
+            } else {
+                indicator.classList.remove('active');
+            }
+        }
+
+        function updatePongStatus(status, isActive) {
+            if (!document.getElementById('pongStatus')) return;
+            document.getElementById('pongStatus').textContent = status || 'Listening';
+            const indicator = document.getElementById('pongStatusIndicator');
+            if (isActive !== false) {
+                indicator.classList.add('active');
+            } else {
+                indicator.classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>
